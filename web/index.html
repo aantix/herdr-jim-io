@@ -459,6 +459,8 @@ function counts(){
   }
   return {L,R,running:S.items.filter(i=>!i.done).length,tickets:S.items.filter(i=>i.jira).length};
 }
+// Safari/WebKit (Herdr UI's browser) has no CSS `d`; set the attribute too.
+function setD(p,dd){p.setAttribute('d',dd);try{p.style.d=`path('${dd}')`;}catch{}}
 function drawFunnel(){
   const W=fsvg.clientWidth, H=260; if(!W) return;
   const c=counts(), sig=JSON.stringify([W,c,S.hl,S.srcFilter]);
@@ -483,7 +485,7 @@ function drawFunnel(){
   const sel=k=>!S.hl&&!S.srcFilter||S.hl===k||(!S.hl&&S.srcFilter===k);
   let y=(base-spanL)/2+8, cy=cY+(cH-cIn)/2, nodes='', texts='';
   LEFT.forEach((k,i)=>{const h=hL[i],p=fEls['L'+k],ch=L[k]*unit;
-    p.style.d=`path('${bandD(xL+nw,y,y+h,xC,cy,cy+Math.max(ch,.01))}')`; cls(p,'dimmed',!sel(k));
+    setD(p,bandD(xL+nw,y,y+h,xC,cy,cy+Math.max(ch,.01))); cls(p,'dimmed',!sel(k));
     geo['in_'+k]=curve(xL+nw,y+h/2,xC,cy+ch/2);
     nodes+=`<rect class="node" data-src="${k}" x="${xL}" y="${y}" width="${nw}" height="${h}" rx="3" fill="${SRC[k].c}" opacity="${sel(k)?1:.25}"/>`;
     texts+=`<text class="node" data-src="${k}" x="${xL-14}" y="${y+h/2+4.5}" text-anchor="end" font-size="13.5" font-weight="550" fill="${sel(k)?'#101828':'#b0b7c3'}">${SRC[k].name}${k==='feedback'?' (sub-inputs)':''}<tspan dx="8" fill="#8a94a6" font-weight="400">${L[k]}</tspan></text>`;
@@ -491,7 +493,7 @@ function drawFunnel(){
     y+=slot(h)+gap; cy+=ch;});
   y=(base-spanR)/2+8; cy=cY+(cH-cOut)/2;
   RIGHT.forEach((k,i)=>{const h=hR[i],p=fEls['R'+k],ch=R[k]*unit;
-    p.style.d=`path('${bandD(xC+nw,cy,cy+Math.max(ch,.01),xR,y,y+h)}')`;
+    setD(p,bandD(xC+nw,cy,cy+Math.max(ch,.01),xR,y,y+h));
     geo['out_'+k]=curve(xC+nw,cy+ch/2,xR,y+h/2);
     if(k==='pr') geo.prY=y+h/2;
     nodes+=`<rect x="${xR}" y="${y}" width="${nw}" height="${h}" rx="3" fill="${RCOL[k]}"/>`;

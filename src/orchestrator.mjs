@@ -45,7 +45,7 @@ function writePrompt(agent, text) {
 export function sendPrompt(agent, text, { file = false } = {}) {
   const body = file ? `Read ${writePrompt(agent, text)} and follow it.` : text;
   if (config().demo) { fs.appendFileSync(path.join(DIRS.inbox, `${agent}.txt`), JSON.stringify({ t: Date.now(), text: body }) + '\n'); return; }
-  H.promptAgent(agent, body);
+  H.promptAgent(agent, body, readMeta().agents?.[agent]);
 }
 
 // Start the default LLM in a pane, then give it its instructions.
@@ -58,8 +58,9 @@ function launchAgent({ name, pane, role, promptText, item, sub }) {
     H.run(pane, args.join(' '));
     return;
   }
+  updateMeta(m => { m.agents = { ...(m.agents || {}), [name]: pane }; });
   H.startAgent(name, cfg.agent.kind, pane, cfg.agent.args || []);
-  H.promptAgent(name, `You are a jim-io session. Read ${file} and follow it.`);
+  H.promptAgent(name, `You are a jim-io session. Read ${file} and follow it.`, pane);
 }
 
 // ---------------------------------------------------------------- workspace + pollers
@@ -101,7 +102,7 @@ export function schedule(now = Date.now(), { force = false } = {}) {
   for (const [kind, key, p] of due) {
     if (!cfg.demo) {
       const a = H.agentGet(p.agent);
-      if (!a || !['idle', 'done'].includes(a.agent_status ?? a.agent?.agent_status)) continue;
+      if (!a || !['idle', 'done'].includes(H.agentStatus(a))) continue;
     }
     sendPrompt(p.agent, kind === 'poller' ? 'Poll now.' : 'Check the pull request now.');
     updateMeta(m => { (kind === 'poller' ? m.pollers : m.watchers)[key].last_poll = now; });

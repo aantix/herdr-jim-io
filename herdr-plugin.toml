@@ -1,7 +1,7 @@
 id = "jim-io"
 name = "jim-io"
 version = "0.1.0"
-min_herdr_version = "0.9.0"
+min_herdr_version = "0.7.0"
 description = "Turn Jira, Slack, Sentry, GitHub and Snowflake inputs into LLM sessions in Herdr tabs, and watch every input → output flow on one board."
 platforms = ["linux", "macos"]
 

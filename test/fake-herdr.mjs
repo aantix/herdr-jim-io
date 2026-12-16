@@ -24,6 +24,7 @@ function newWindow(label, cwd, env, focus) {
   if (focus) tmux('select-window', '-t', win);
   return { win, pane };
 }
+if (argv[0] === '--version') { process.stdout.write(`herdr ${process.env.FAKE_HERDR_VERSION || '0.9.5'}\n`); process.exit(0); }
 const [a, b] = argv;
 const key = `${a} ${b}`;
 switch (key) {
@@ -55,6 +56,7 @@ switch (key) {
     const np = { pane_id: `${ws}:p${st.panes.filter(x => x.pane_id.startsWith(ws + ':')).length + 1}`, tab_id: p.tab_id, tmux: id };
     st.panes.push(np); out({ pane: np });
   }
+  case 'agent rename': { const p = st.panes.find(p => p.pane_id === argv[2]) || fail('no pane'); p.agent = argv[3]; out({ agent: { name: argv[3], pane_id: p.pane_id } }); }
   case 'pane report-metadata': st.meta.push(argv.slice(2)); out({});
   case 'notification show': st.notes.push(argv.slice(2)); out({});
   default: fail(`fake herdr: unsupported "${argv.join(' ')}"`);

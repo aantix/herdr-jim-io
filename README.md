@@ -36,7 +36,7 @@ Every session is an ordinary terminal running your agent. Open any tab to read w
 
 ## Screenshots
 
-These were taken in Herdr running the **demo**. In the demo, a scripted stand-in plays the LLM and the MCP data is sample data (an imaginary "acme" org). The tabs, panes, board, timeline and web view are the real plugin working through the Herdr CLI.
+These were taken in Herdr UI (herdr 0.7.4 on macOS) running the **demo**. In the demo, a scripted stand-in plays the LLM and the MCP data is sample data (an imaginary "acme" org). The tabs, panes, board, timeline and web view are the real plugin working through the Herdr CLI.
 
 | | |
 | --- | --- |
@@ -49,7 +49,7 @@ These were taken in Herdr running the **demo**. In the demo, a scripted stand-in
 
 ## Install
 
-Requirements: Herdr 0.9 or later, Node 20 or later, your agent CLI (`claude` by default), and MCP servers for the services you use, configured for that agent.
+Requirements: Herdr 0.7 or later, Node 20 or later, your agent CLI (`claude` by default), and MCP servers for the services you use, configured for that agent.
 
 ```sh
 herdr plugin install aantix/herdr-jim-io
@@ -137,7 +137,7 @@ State lives in the plugin's state directory: one JSON file per work item, holdin
 The whole Herdr CLI is the plugin API (`HERDR_BIN_PATH`):
 
 - `workspace create`, `tab create --env …`, `pane split`: a tab per input and per sub-input, and a pane per PR watcher. Each has `JIMIO_ITEM` / `JIMIO_SUB` in its environment.
-- `agent start <name> --kind <agent>`, `agent prompt`: start the default LLM in each pane and hand it instructions. Long prompts are written to files, and the session is told to read them.
+- `agent start <name> --kind <agent> --pane …`, `agent prompt` (Herdr 0.9+): start the default LLM in each pane and hand it instructions. On Herdr 0.7 and 0.8, jim-io starts the agent with `pane run`, names it with `agent rename`, and submits prompts with `pane run`. Long prompts are written to files, and the session is told to read them.
 - `agent get`: polls are sent only to idle sessions.
 - `tab rename`: tabs are renamed to the Jira key once the ticket is known.
 - `pane report-metadata`, `notification show`: sidebar tokens, decision and done notifications.

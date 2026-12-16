@@ -44,6 +44,28 @@ export function paneMeta(pane, { title, tokens = {} }) {
   for (const [k, v] of Object.entries(tokens)) args.push('--token', `${k}=${String(v).slice(0, 80)}`);
   return herdr(args, { allowFail: true });
 }
-export const startAgent = (name, kind, pane, args = []) =>
-  herdr(['agent', 'start', name, '--kind', kind, '--pane', pane, '--timeout', '60000', ...(args.length ? ['--', ...args] : [])]);
-export const promptAgent = (name, text) => herdr(['agent', 'prompt', name, text]);
+// Herdr 0.9 has `agent start --kind --pane` and `agent prompt`. Earlier releases (0.7, 0.8) start the
+// agent CLI in the pane with `pane run`, name it with `agent rename`, and take prompts through `pane run`.
+let VERSION;
+export function version() {
+  if (VERSION) return VERSION;
+  const r = spawnSync(HERDR, ['--version'], { encoding: 'utf8' });
+  const m = /(\d+)\.(\d+)\.(\d+)/.exec(r.stdout || '');
+  VERSION = m ? [Number(m[1]), Number(m[2]), Number(m[3])] : [0, 9, 0];
+  return VERSION;
+}
+const hasAgentPrompt = () => { const [a, b] = version(); return a > 0 || b >= 9; };
+const shq = s => (/^[\w@%+=:,./-]+$/.test(s) ? s : `'${String(s).replace(/'/g, `'\\''`)}'`);
+const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+export function startAgent(name, kind, pane, args = []) {
+  if (hasAgentPrompt()) return herdr(['agent', 'start', name, '--kind', kind, '--pane', pane, '--timeout', '60000', ...(args.length ? ['--', ...args] : [])]);
+  run(pane, [kind, ...args].map(shq).join(' '));
+  for (let i = 0; i < 30; i++) { pause(1000); if (herdr(['agent', 'rename', pane, name], { allowFail: true })) return {}; }
+  return {};
+}
+export function promptAgent(name, text, pane) {
+  if (hasAgentPrompt() || !pane) return herdr(['agent', 'prompt', name, text]);
+  return run(pane, text);
+}
+export const agentStatus = a => a?.agent_status ?? a?.agent?.agent_status ?? a?.status ?? a?.agent?.status;
