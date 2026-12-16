@@ -1,0 +1,47 @@
+id = "jim-io"
+name = "jim-io"
+version = "0.1.0"
+min_herdr_version = "0.9.0"
+description = "Turn Jira, Slack, Sentry, GitHub and Snowflake inputs into LLM sessions in Herdr tabs, and watch every input → output flow on one board."
+platforms = ["linux", "macos"]
+
+# Runs once per Herdr server start. Creates the jim-io workspace only when "autostart": true in config.json.
+[[startup]]
+command = ["node", "src/cli.mjs", "bootstrap", "--if-autostart"]
+
+[[actions]]
+id = "open"
+title = "jim-io: open the Flow board (starts input pollers)"
+command = ["node", "src/cli.mjs", "bootstrap", "--focus"]
+
+[[actions]]
+id = "poll"
+title = "jim-io: poll every input now"
+command = ["node", "src/cli.mjs", "poll"]
+
+[[actions]]
+id = "web"
+title = "jim-io: open the web flow view"
+command = ["node", "src/cli.mjs", "web"]
+
+[[actions]]
+id = "demo"
+title = "jim-io: start the demo (scripted agent, sample data)"
+command = ["node", "demo/setup.mjs"]
+
+# A jim-io session stuck on a permission prompt shows as blocked on the board.
+[[events]]
+on = "pane.agent_status_changed"
+command = ["node", "src/cli.mjs", "on-agent-status"]
+
+[[panes]]
+id = "board"
+title = "jim-io Flow"
+placement = "tab"
+command = ["node", "src/cli.mjs", "board"]
+
+[[keys.command]]
+key = "prefix+J"
+type = "plugin_action"
+command = "jim-io.open"
+description = "jim-io Flow board"

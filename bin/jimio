@@ -1,0 +1,4 @@
+#!/bin/sh
+# jim-io command line. Resolves its own directory so it works from any Herdr pane.
+DIR=$(cd "$(dirname "$0")/.." && pwd)
+exec node "$DIR/src/cli.mjs" "$@"

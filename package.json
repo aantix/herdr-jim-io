@@ -1,0 +1,10 @@
+{
+  "name": "herdr-jim-io",
+  "version": "0.1.0",
+  "description": "jim-io for Herdr: turn Jira, Slack, Sentry, GitHub and Snowflake inputs into LLM sessions in Herdr tabs, and watch every input → output flow.",
+  "type": "module",
+  "bin": { "jimio": "bin/jimio" },
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node test/e2e.mjs" },
+  "license": "MIT"
+}
